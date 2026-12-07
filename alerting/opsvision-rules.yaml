@@ -1,0 +1,187 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: opsvision-1m
+      folder: hackathon-team1
+      interval: 1m
+      rules:
+        - uid: dg6kgfnb9wt1cb
+          title: Transfer failure rate high
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: 3bf3714b-080d-41f7-9420-a94167b41236
+              model:
+                editorMode: code
+                expr: "100 * (max(sum by (reporter) (rate(istio_requests_total{\r\n      destination_workload=\"web-outbound\", response_code=~\"0|4..|5..\",\r\n      response_code!~\"401|404\"}[5m]))) or vector(0))\r\n  / max(sum by (reporter) (rate(istio_requests_total{\r\n      destination_workload=\"web-outbound\"}[5m])))\r\n  and on() max(sum by (reporter) (increase(istio_requests_total{\r\n      destination_workload=\"web-outbound\"}[5m]))) >= 3\r\n"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 10
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: opsvision-hub-health
+          panelId: 20
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            __dashboardUid__: opsvision-hub-health
+            __panelId__: "20"
+            description: 'Affected: transfers sent by DFSPs through Pivotal (web-outbound). See the HTTP codes and the failed responses in the Totals row, and who called whom in the Investigation row. Only counted when at least 3 requests arrived in 5 minutes.'
+            summary: 'Transfer failure rate above threshold: {{ printf "%.1f" $values.A.Value }}% of DFSP transfer requests failing'
+          labels:
+            option: "1"
+            severity: critical
+            team: OpsVision
+          isPaused: false
+          notification_settings:
+            receiver: team1
+        - uid: fg6kh4ut1wjk0f
+          title: Hub service down
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: 3bf3714b-080d-41f7-9420-a94167b41236
+              model:
+                editorMode: code
+                expr: "kube_deployment_status_replicas_available{namespace=\"mojaloop\", deployment=~\"moja-.*\",\r\n  deployment!~\"moja-centralledger-handler-transfer-position\"}\r\n"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: opsvision-hub-health
+          panelId: 30
+          noDataState: OK
+          execErrState: Error
+          for: 1m
+          annotations:
+            __dashboardUid__: opsvision-hub-health
+            __panelId__: "30"
+            description: 'Affected component: {{ $labels.deployment }}. Transfers that need it will fail or time out. Check the Hub services tiles and the Investigation row (network flag UH = no healthy instance).'
+            summary: 'Hub service {{ $labels.deployment }} is down: no running instance'
+          labels:
+            option: "2"
+            severity: ""
+            team: OpsVision
+          isPaused: false
+          notification_settings:
+            receiver: team1
+        - uid: cg6khi3swvls0c
+          title: DFSP not responding
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: 3bf3714b-080d-41f7-9420-a94167b41236
+              model:
+                editorMode: code
+                expr: "kube_deployment_status_replicas_available{namespace=\"pivotal\",\r\n  deployment=~\".*-java-connector\"}\r\n"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: opsvision-hub-health
+          panelId: 25
+          noDataState: OK
+          execErrState: Error
+          for: 1m
+          annotations:
+            __dashboardUid__: opsvision-hub-health
+            __panelId__: "25"
+            description: 'Affected participant: {{ $labels.deployment }}. Transfers to and from this DFSP will fail or expire (3303). See the DFSP connectors tiles and Hub callbacks to DFSPs.'
+            summary: 'DFSP {{ $labels.deployment }} is not responding: its connector has no running instance'
+          labels:
+            option: "3"
+            severity: critical
+            team: OpsVision
+          isPaused: false
+          notification_settings:
+            receiver: team1
