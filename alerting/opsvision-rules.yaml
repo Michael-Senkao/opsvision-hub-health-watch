@@ -119,8 +119,8 @@ groups:
             description: 'Affected component: {{ $labels.deployment }}. Transfers that need it will fail or time out. Check the Hub services tiles and the Investigation row (network flag UH = no healthy instance).'
             summary: 'Hub service {{ $labels.deployment }} is down: no running instance'
           labels:
-            option: "2"
-            severity: ""
+            option: "3"
+            severity: critical
             team: OpsVision
           isPaused: false
           notification_settings:
@@ -179,7 +179,7 @@ groups:
             description: 'Affected participant: {{ $labels.deployment }}. Transfers to and from this DFSP will fail or expire (3303). See the DFSP connectors tiles and Hub callbacks to DFSPs.'
             summary: 'DFSP {{ $labels.deployment }} is not responding: its connector has no running instance'
           labels:
-            option: "3"
+            option: "2"
             severity: critical
             team: OpsVision
           isPaused: false
