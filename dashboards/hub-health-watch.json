@@ -1,0 +1,2644 @@
+{
+  "id": null,
+  "title": "Hub Health Watch",
+  "uid": "opsvision-hub-health",
+  "tags": [
+    "opsvision",
+    "track3",
+    "mojaloop"
+  ],
+  "description": "OpsVision, Track 3: transaction health, participant watch and service impact for the Mojaloop hub.",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "version": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Hub health summary",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Transfers per minute, last $live_window",
+      "description": "Transfers started over the Live window (box at the top, default 5m), per minute, all DFSPs.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum(rate(moja_ml_tx_transfer_prepare_count[$live_window])) * 60",
+          "legendFormat": "now",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Baseline transfers per minute (baseline window)",
+      "description": "Same measure over the baseline window set in the variables baseline_end and baseline_len.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum(rate(moja_ml_tx_transfer_prepare_count[$baseline_len] @ $baseline_end)) * 60",
+          "legendFormat": "baseline",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Failure rate, last $live_window (%)",
+      "description": "Share of transfer requests sent by DFSPs (Pivotal web-outbound) that ended in an error over the Live window (default 5m, the same window as the failure-rate alert). Colours: orange from 5%, red from 10%. Tile colours cannot follow the threshold box; the red dashed line in Failure rate vs threshold does.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "100 * (max (sum by (reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"0|4..|5..\", response_code!~\"401|404\"}[$live_window]))) or vector(0)) / clamp_min(max (sum by (reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\"}[$live_window]))), 1e-9)",
+          "legendFormat": "failed %",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "p95 prepare time, last $live_window (ms)",
+      "description": "95th-percentile time of the transfer prepare step over the Live window (default 5m).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(moja_ml_tx_transfer_prepare_bucket[$live_window])))",
+          "legendFormat": "p95",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 2000
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "DFSP connectors down (now)",
+      "description": "Number of DFSP connectors (namespace pivotal) with no running replica.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "count(kube_deployment_status_replicas_available{namespace=\"pivotal\", deployment=~\".*-java-connector\"} < 1) or vector(0)",
+          "legendFormat": "DFSPs down",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Hub services down (now)",
+      "description": "Number of Mojaloop hub deployments with no running replica.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "count(kube_deployment_status_replicas_available{namespace=\"mojaloop\", deployment=~\"moja-.*\", deployment!~\"$hub_ignore\"} < 1) or vector(0)",
+          "legendFormat": "services down",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "Totals for the selected time range (change it with the time picker)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Transfers started",
+      "description": "Transfer prepare requests the hub processed in the selected time range, all DFSPs.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "round((sum(increase(moja_ml_tx_transfer_prepare_count[$__range])) or vector(0)))",
+          "legendFormat": "started",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Committed",
+      "description": "Transfers whose fulfil (commit) was processed successfully.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "round((sum(increase(moja_ml_tx_transfer_fulfil_count{success=\"true\"}[$__range])) or vector(0)))",
+          "legendFormat": "committed",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Failed",
+      "description": "Prepare or fulfil steps the hub marked success=false (rejected, aborted or errored).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "round((sum(increase(moja_ml_tx_transfer_prepare_count{success=\"false\"}[$__range])) or vector(0)) + (sum(increase(moja_ml_tx_transfer_fulfil_count{success=\"false\"}[$__range])) or vector(0)))",
+          "legendFormat": "failed",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Not completed",
+      "description": "Started minus committed minus failed: still in flight, expired or with no fulfil seen.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "clamp_min(round((sum(increase(moja_ml_tx_transfer_prepare_count[$__range])) or vector(0))) - round((sum(increase(moja_ml_tx_transfer_fulfil_count{success=\"true\"}[$__range])) or vector(0))) - round((sum(increase(moja_ml_tx_transfer_prepare_count{success=\"false\"}[$__range])) or vector(0)) + (sum(increase(moja_ml_tx_transfer_fulfil_count{success=\"false\"}[$__range])) or vector(0))), 0)",
+          "legendFormat": "not completed",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "DFSP requests OK (2xx)",
+      "description": "Transfer requests sent by DFSPs through Pivotal (web-outbound) that got a 2xx answer.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "round((max (sum by (reporter) (increase(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"2..\"}[$__range]))) or vector(0)))",
+          "legendFormat": "ok",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "DFSP requests failed",
+      "description": "Transfer requests sent by DFSPs that got an error (4xx except 401/404, 5xx, or no response).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "round((max (sum by (reporter) (increase(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"0|4..|5..\", response_code!~\"401|404\"}[$__range]))) or vector(0)))",
+          "legendFormat": "failed",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Failure rate, selected time range (%)",
+      "description": "Share of transfer requests sent by DFSPs (Pivotal web-outbound) that ended in an error over the whole time-picker range. The summary strip shows the same measure for the Live window only.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "100 * (max (sum by (reporter) (increase(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"0|4..|5..\", response_code!~\"401|404\"}[$__range]))) or vector(0)) / clamp_min(max (sum by (reporter) (increase(istio_requests_total{destination_workload=\"web-outbound\"}[$__range]))), 1e-9)",
+          "legendFormat": "failed %",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "DFSP responses by HTTP code",
+      "description": "Every answer the DFSPs got when sending transfers in the selected time range, with its meaning.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 8,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "round(max by (response_code) (sum by (response_code, reporter) (increase(istio_requests_total{destination_workload=\"web-outbound\"}[$__range])))) > 0",
+          "legendFormat": "__auto",
+          "range": false,
+          "instant": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No requests in this time range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HTTP code"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "0 - no response (connection dropped)",
+                        "index": 0
+                      },
+                      "200": {
+                        "text": "200 OK",
+                        "index": 1
+                      },
+                      "201": {
+                        "text": "201 Created",
+                        "index": 2
+                      },
+                      "202": {
+                        "text": "202 Accepted (result comes by callback)",
+                        "index": 3
+                      },
+                      "204": {
+                        "text": "204 No content",
+                        "index": 4
+                      },
+                      "304": {
+                        "text": "304 Not modified",
+                        "index": 5
+                      },
+                      "400": {
+                        "text": "400 Bad request (validation)",
+                        "index": 6
+                      },
+                      "401": {
+                        "text": "401 Unauthorised",
+                        "index": 7
+                      },
+                      "403": {
+                        "text": "403 Forbidden",
+                        "index": 8
+                      },
+                      "404": {
+                        "text": "404 Not found",
+                        "index": 9
+                      },
+                      "405": {
+                        "text": "405 Method not allowed",
+                        "index": 10
+                      },
+                      "408": {
+                        "text": "408 Request timeout",
+                        "index": 11
+                      },
+                      "409": {
+                        "text": "409 Conflict (duplicate)",
+                        "index": 12
+                      },
+                      "417": {
+                        "text": "417 Expectation failed (rejected downstream)",
+                        "index": 13
+                      },
+                      "429": {
+                        "text": "429 Too many requests",
+                        "index": 14
+                      },
+                      "500": {
+                        "text": "500 Server error",
+                        "index": 15
+                      },
+                      "502": {
+                        "text": "502 Bad gateway",
+                        "index": 16
+                      },
+                      "503": {
+                        "text": "503 Service unavailable",
+                        "index": 17
+                      },
+                      "504": {
+                        "text": "504 Gateway timeout",
+                        "index": 18
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "response_code": "HTTP code",
+              "Value": "Requests"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "logs",
+      "title": "Failed DFSP requests: the responses (web-outbound logs)",
+      "description": "Log lines of the Pivotal web-outbound pods for failed requests, newest first. Two kinds of line: (1) Istio access log (container istio-proxy): method, path, HTTP code, network flag and duration of the request; (2) Pivotal's own log: the response body returned, e.g. errorInformation with errorCode and errorDescription. Click a line to see the pod and container. If only one kind appears, the other is not logged on this sandbox. Needs the Logs data source (Loki).",
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 16,
+        "x": 8,
+        "y": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "expr": "{namespace=\"pivotal\", pod=~\"web-outbound.*\"} |~ `(?i)\" (0|4\\d\\d|5\\d\\d) |errorInformation|errorDescription|\"status(Code)?\"\\s*:\\s*\"?[45]\\d\\d|exception|timed? ?out`",
+          "legendFormat": "",
+          "queryType": "range",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": true,
+        "enableLogDetails": true,
+        "dedupStrategy": "exact",
+        "sortOrder": "Descending"
+      }
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "Option 1: Transaction health",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Transfers per minute vs baseline (each point: last $live_window)",
+      "description": "Live volume against the baseline (dashed). A sharp rise is the volume-surge stretch event.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum(rate(moja_ml_tx_transfer_prepare_count[$live_window])) * 60",
+          "legendFormat": "now",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum(rate(moja_ml_tx_transfer_prepare_count[$baseline_len] @ $baseline_end)) * 60",
+          "legendFormat": "baseline",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "baseline"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Failure rate vs threshold (%, each point: last $live_window)",
+      "description": "DFSP view: Pivotal web-outbound errors. Hub view: prepare events marked success=false. Dashed lines: baseline and the alert threshold (variable fail_threshold_pct).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "100 * (max (sum by (reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"0|4..|5..\", response_code!~\"401|404\"}[$live_window]))) or vector(0)) / clamp_min(max (sum by (reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\"}[$live_window]))), 1e-9)",
+          "legendFormat": "DFSP view",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "100 * (sum(rate(moja_ml_tx_transfer_prepare_count{success=\"false\"}[$live_window])) or vector(0)) / clamp_min(sum(rate(moja_ml_tx_transfer_prepare_count[$live_window])), 1e-9)",
+          "legendFormat": "hub view",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "100 * (max (sum by (reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"0|4..|5..\", response_code!~\"401|404\"}[$baseline_len] @ $baseline_end))) or vector(0)) / clamp_min(max (sum by (reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\"}[$baseline_len] @ $baseline_end))), 1e-9)",
+          "legendFormat": "baseline",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "vector($fail_threshold_pct)",
+          "legendFormat": "alert threshold",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "baseline"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "alert threshold"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "p95 prepare time vs baseline (ms, each point: last $live_window)",
+      "description": "Alert limit = baseline x latency_factor (variable).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(moja_ml_tx_transfer_prepare_bucket[$live_window])))",
+          "legendFormat": "p95 now",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(moja_ml_tx_transfer_prepare_bucket[$baseline_len] @ $baseline_end)))",
+          "legendFormat": "baseline",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "$latency_factor * (1000 * histogram_quantile(0.95, sum by (le) (rate(moja_ml_tx_transfer_prepare_bucket[$baseline_len] @ $baseline_end))))",
+          "legendFormat": "alert limit",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "baseline"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "alert limit"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "DFSP transfer requests by HTTP code (per minute)",
+      "description": "What the DFSPs got back when sending transfers. 2xx is success; 4xx/5xx are failures; 504 is a timeout.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "max by (response_code) (sum by (response_code, reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\"}[$live_window]))) * 60",
+          "legendFormat": "{{response_code}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "table",
+      "title": "Affected scope: failing requests, last 15 minutes",
+      "description": "Error codes returned to DFSPs in the last 15 minutes, with counts. Names what is affected.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "max by (response_code) (sum by (response_code, reporter) (increase(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"0|4..|5..\", response_code!~\"401|404\"}[15m]))) > 0",
+          "legendFormat": "__auto",
+          "range": false,
+          "instant": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No failed requests"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "response_code": "HTTP code",
+              "Value": "Failed requests (15 min)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "row",
+      "title": "Option 2: Participant watch",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      }
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "DFSP connectors ($dfsp)",
+      "description": "One tile per DFSP connector: UP when at least one replica is available, DOWN otherwise.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 14,
+        "x": 0,
+        "y": 45
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "label_replace(kube_deployment_status_replicas_available{namespace=\"pivotal\", deployment=~\"$dfsp\"}, \"dfsp\", \"$1\", \"deployment\", \"(.*)-java-connector\")",
+          "legendFormat": "{{dfsp}}",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1,
+                "to": 1000,
+                "result": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Hub callbacks to DFSPs by sender and code (per minute)",
+      "description": "Callbacks the hub sends to the DFSPs (Pivotal web-inbound). Non-2xx codes mean the DFSP side is not answering properly.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 14,
+        "y": 45
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "max by (source_workload, response_code) (sum by (source_workload, response_code, reporter) (rate(istio_requests_total{destination_workload=\"web-inbound\"}[$live_window]))) * 60",
+          "legendFormat": "{{source_workload}} {{response_code}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "type": "timeseries",
+      "title": "Possible liquidity rejections (per minute)",
+      "description": "Path D: the hub does not publish positions or limits, so liquidity trouble is detected at the first rejected transfers (4xx from the transfer flow, e.g. error 4001).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 14,
+        "x": 0,
+        "y": 54
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "max by (response_code) (sum by (response_code, reporter) (rate(istio_requests_total{destination_workload=\"web-outbound\", response_code=~\"4..\", response_code!~\"401|404\"}[$live_window]))) * 60",
+          "legendFormat": "{{response_code}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
+          "noValue": "No rejections"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "type": "text",
+      "title": "About liquidity (path D)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 10,
+        "x": 14,
+        "y": 54
+      },
+      "targets": [],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Why no proactive warning?** This hub's Prometheus has no position or net-debit-cap metrics. We detect the first rejections instead and name the DFSP from the portal.\n\n**Test DFSP:** team1, LRD net debit cap 1,000,200, USD 1,000,000 (Operation portal, 6 Dec).\n\n**Next step for production:** export position and NDC as metrics (central-ledger) so the warning can fire at 80% of the cap."
+      }
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "title": "Option 3: Service impact",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 61
+      }
+    },
+    {
+      "id": 30,
+      "type": "stat",
+      "title": "Hub services",
+      "description": "One tile per Mojaloop hub deployment: UP or DOWN.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 62
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "label_replace(kube_deployment_status_replicas_available{namespace=\"mojaloop\", deployment=~\"moja-.*\", deployment!~\"$hub_ignore\"}, \"svc\", \"$1\", \"deployment\", \"moja-(.*)\")",
+          "legendFormat": "{{svc}}",
+          "range": false,
+          "instant": true,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1,
+                "to": 1000,
+                "result": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Errors by service (5xx per minute)",
+      "description": "Server errors returned by each hub service (Istio).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 70
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "max by (destination_workload) (sum by (destination_workload, reporter) (rate(istio_requests_total{destination_workload_namespace=\"mojaloop\", response_code=~\"5..\"}[$live_window]))) * 60",
+          "legendFormat": "{{destination_workload}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
+          "noValue": "No 5xx errors"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "p95 latency by service (ms): probable source",
+      "description": "The service whose line rises first is the probable source of a latency event.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 70
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "histogram_quantile(0.95, max by (destination_workload, le) (sum by (destination_workload, le, reporter) (rate(istio_request_duration_milliseconds_bucket{destination_workload_namespace=~\"mojaloop|pivotal\"}[$live_window]))))",
+          "legendFormat": "{{destination_workload}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "type": "table",
+      "title": "Pod restarts, last 30 minutes",
+      "description": "Pods that restarted recently: a crash-looping service shows here.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 70
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=~\"mojaloop|pivotal\"}[30m])) > 0",
+          "legendFormat": "__auto",
+          "range": false,
+          "instant": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No restarts"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Restarts (30 min)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "row",
+      "title": "Investigation: failed requests",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 78
+      }
+    },
+    {
+      "id": 35,
+      "type": "table",
+      "title": "Failed requests: who called whom, HTTP code, network flag",
+      "description": "Each failing call between services in the selected time range. Network flag is Istio's reason: UH means the service had no running instance, UT a timeout, UF a failed connection. Start the investigation here, then read the log lines below.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${ds}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 79
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${ds}"
+          },
+          "expr": "round(max by (source_workload, destination_workload, response_code, response_flags) (sum by (source_workload, destination_workload, response_code, response_flags, reporter) (increase(istio_requests_total{destination_workload_namespace=~\"mojaloop|pivotal\", response_code=~\"0|4..|5..\", response_code!~\"401|404\"}[$__range])))) > 0",
+          "legendFormat": "__auto",
+          "range": false,
+          "instant": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No failed requests"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HTTP code"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "0 - no response (connection dropped)",
+                        "index": 0
+                      },
+                      "200": {
+                        "text": "200 OK",
+                        "index": 1
+                      },
+                      "201": {
+                        "text": "201 Created",
+                        "index": 2
+                      },
+                      "202": {
+                        "text": "202 Accepted (result comes by callback)",
+                        "index": 3
+                      },
+                      "204": {
+                        "text": "204 No content",
+                        "index": 4
+                      },
+                      "304": {
+                        "text": "304 Not modified",
+                        "index": 5
+                      },
+                      "400": {
+                        "text": "400 Bad request (validation)",
+                        "index": 6
+                      },
+                      "401": {
+                        "text": "401 Unauthorised",
+                        "index": 7
+                      },
+                      "403": {
+                        "text": "403 Forbidden",
+                        "index": 8
+                      },
+                      "404": {
+                        "text": "404 Not found",
+                        "index": 9
+                      },
+                      "405": {
+                        "text": "405 Method not allowed",
+                        "index": 10
+                      },
+                      "408": {
+                        "text": "408 Request timeout",
+                        "index": 11
+                      },
+                      "409": {
+                        "text": "409 Conflict (duplicate)",
+                        "index": 12
+                      },
+                      "417": {
+                        "text": "417 Expectation failed (rejected downstream)",
+                        "index": 13
+                      },
+                      "429": {
+                        "text": "429 Too many requests",
+                        "index": 14
+                      },
+                      "500": {
+                        "text": "500 Server error",
+                        "index": 15
+                      },
+                      "502": {
+                        "text": "502 Bad gateway",
+                        "index": 16
+                      },
+                      "503": {
+                        "text": "503 Service unavailable",
+                        "index": 17
+                      },
+                      "504": {
+                        "text": "504 Gateway timeout",
+                        "index": 18
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Network flag"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-": {
+                        "text": "none",
+                        "index": 0
+                      },
+                      "UT": {
+                        "text": "UT upstream timeout",
+                        "index": 1
+                      },
+                      "UF": {
+                        "text": "UF could not connect to service",
+                        "index": 2
+                      },
+                      "UH": {
+                        "text": "UH no healthy instance (service down)",
+                        "index": 3
+                      },
+                      "URX": {
+                        "text": "URX retries exhausted",
+                        "index": 4
+                      },
+                      "UC": {
+                        "text": "UC service closed the connection",
+                        "index": 5
+                      },
+                      "UO": {
+                        "text": "UO circuit breaker open",
+                        "index": 6
+                      },
+                      "NR": {
+                        "text": "NR no route",
+                        "index": 7
+                      },
+                      "DC": {
+                        "text": "DC caller hung up",
+                        "index": 8
+                      },
+                      "LR": {
+                        "text": "LR connection reset",
+                        "index": 9
+                      },
+                      "RL": {
+                        "text": "RL rate limited",
+                        "index": 10
+                      },
+                      "DI": {
+                        "text": "DI fault injected",
+                        "index": 11
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "source_workload": "From",
+              "destination_workload": "To",
+              "response_code": "HTTP code",
+              "response_flags": "Network flag",
+              "Value": "Requests"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "type": "logs",
+      "title": "Error responses in logs (newest first)",
+      "description": "Log lines from the hub and Pivotal that match the Log filter box at the top (default: Mojaloop error bodies, exceptions and timeouts). Click a line to see its labels: pod, container and namespace name the source. Needs the Logs data source (Loki).",
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 88
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "expr": "{namespace=~\"mojaloop|pivotal\", container!=\"istio-proxy\"} |~ `$log_filter`",
+          "legendFormat": "",
+          "queryType": "range",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "exact",
+        "sortOrder": "Descending"
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "ds",
+        "label": "Data source",
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "Prometheus"
+        },
+        "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "live_window",
+        "label": "Live window",
+        "description": "Window for the 'now' panels and for each point of the live graphs. Keep it equal to the alert rules' window (5m).",
+        "query": "5m",
+        "current": {
+          "text": "5m",
+          "value": "5m"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "5m",
+            "value": "5m"
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "baseline_end",
+        "label": "Baseline end (Unix time)",
+        "description": "End of the baseline window as a Unix time in seconds.",
+        "query": "1796578200",
+        "current": {
+          "text": "1796578200",
+          "value": "1796578200"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "1796578200",
+            "value": "1796578200"
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "baseline_len",
+        "label": "Baseline length",
+        "description": "Length of the baseline window, e.g. 30m.",
+        "query": "30m",
+        "current": {
+          "text": "30m",
+          "value": "30m"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "30m",
+            "value": "30m"
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "fail_threshold_pct",
+        "label": "Failure alert threshold (%)",
+        "description": "Failure rate that raises the alert.",
+        "query": "10",
+        "current": {
+          "text": "10",
+          "value": "10"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "10",
+            "value": "10"
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "latency_factor",
+        "label": "Latency alert factor",
+        "description": "Alert when p95 exceeds baseline x this factor.",
+        "query": "2",
+        "current": {
+          "text": "2",
+          "value": "2"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "2",
+            "value": "2"
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "type": "datasource",
+        "name": "loki",
+        "label": "Logs data source",
+        "query": "loki",
+        "current": {},
+        "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "hub_ignore",
+        "label": "Hub services switched off on purpose (regex)",
+        "description": "Deployments that run with 0 replicas by design (here the batch position handler replaces the single one). They are left out of Hub services down.",
+        "query": "moja-centralledger-handler-transfer-position",
+        "current": {
+          "text": "moja-centralledger-handler-transfer-position",
+          "value": "moja-centralledger-handler-transfer-position"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "moja-centralledger-handler-transfer-position",
+            "value": "moja-centralledger-handler-transfer-position"
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "type": "textbox",
+        "name": "log_filter",
+        "label": "Log filter (regex)",
+        "description": "Regular expression for the Error responses in logs panel.",
+        "query": "(?i)errorInformation|errorDescription|exception|timed? ?out",
+        "current": {
+          "text": "(?i)errorInformation|errorDescription|exception|timed? ?out",
+          "value": "(?i)errorInformation|errorDescription|exception|timed? ?out"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "(?i)errorInformation|errorDescription|exception|timed? ?out",
+            "value": "(?i)errorInformation|errorDescription|exception|timed? ?out"
+          }
+        ],
+        "hide": 0
+      },
+      {
+        "type": "query",
+        "name": "dfsp",
+        "label": "DFSP connector",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${ds}"
+        },
+        "query": {
+          "query": "label_values(kube_deployment_status_replicas_available{namespace=\"pivotal\", deployment=~\".*-java-connector\"}, deployment)",
+          "refId": "dfsp"
+        },
+        "definition": "label_values(kube_deployment_status_replicas_available{namespace=\"pivotal\", deployment=~\".*-java-connector\"}, deployment)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*-java-connector",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  }
+}
